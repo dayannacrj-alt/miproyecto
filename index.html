@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uniformes Cecyte</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #2a2a2a;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #383457;
+      padding: 15px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .product-list, .cart {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .product, .cart-item {
+      background-color: #444156;
+      padding: 10px;
+      border-radius: 5px;
+      width: 200px;
+    }
+
+    .product img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    button {
+      background-color: #886082;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      margin-top: 5px;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    button:hover {
+      background-color: #3e3155;
+    }
+
+    .cart-summary {
+      margin-top: 20px;
+      background-color: #3c4847;
+      padding: 15px;
+      border-radius: 5px;
+    }
+
+    /* Modal Login */
+    .modal {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      z-index: 10;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-content {
+      background-color: #391c3c;
+      padding: 30px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 5px;
+    }
+
+    .store-info {
+      background-color: #314b58;
+      padding: 15px;
+      margin-top: 15px;
+      border-radius: 5px;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Uniformes Cecyte</h1>
+</header>
+
+<!-- Login Modal -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <h2>Iniciar Sesión</h2>
+    <input type="text" id="username" placeholder="Usuario" />
+    <input type="password" id="password" placeholder="Contraseña" />
+    <button onclick="login()">Entrar</button>
+  </div>
+</div>
+
+<div class="container hidden" id="mainContent">
+
+  <!-- Información del local -->
+  <div class="store-info">
+    <h3>Información del Local</h3>
+    <p><strong>Dirección:</strong> Calle el Florido 123, Tijuana</p>
+    <p><strong>Horario:</strong> 10 Am, 9 Pm</p>
+    <p><strong>Teléfono:</strong> +52 123 456 7890</p>
+    <p><strong>Instagram:</strong> @Ventas_Cecyte</p>
+    <p><strong>Facebook:</strong> Ventas Cecyte</p>
+    <p><strong>Encargadas:</strong> Aylin Esquer y Dayanna Castillo</p>
+    <p><strong>Gerente:</strong> Josue Vazques </p>
+  </div>
+
+  <!-- Lista de productos -->
+  <h2>Productos</h2>
+  <div class="product-list" id="productList">
+    <!-- Productos se insertarán desde JS -->
+  </div>
+
+  <!-- Carrito / Historial de compras -->
+  <h2>Historial de Compras</h2>
+  <div class="cart" id="cart">
+    <!-- Ítems agregados -->
+  </div>
+
+  <!-- Total y acciones -->
+  <div class="cart-summary">
+    <p><strong>Total:</strong> $<span id="total">0</span></p>
+    <button onclick="finalizarCompra()">Realizar Compra</button>
+    <p id="mensajeCompra"></p>
+  </div>
+
+</div>
+
+<script>
+  const productos = [
+    { nombre: "Playera Gris", precio: 150, imagen: "C:/Users/edher/Music/Mipagina/img/Playera2.png" },
+    { nombre: "Playera Guinda", precio: 150, imagen: "C:/Users/edher/Music/Mipagina/img/Playera3.png" },
+    { nombre: "Playera Negra", precio: 150, imagen: "C:/Users/edher/Music/Mipagina/img/Playera1.png" },
+    { nombre: "Pans Deportivo", precio: 280, imagen: "C:/Users/edher/Music/Mipagina/img/Pans.png" },
+    { nombre: "Pantalón caqui", precio: 220, imagen: "C:/Users/edher/Music/Mipagina/img/PantalonKaki.png" },
+    { nombre: "Falda", precio: 190, imagen: "C:/Users/edher/Music/Mipagina/img/Falda.png" }, 
+  ];
+
+  const cart = [];
+
+  function login() {
+    const user = document.getElementById('username').value;
+    const pass = document.getElementById('password').value;
+
+    if (user && pass) {
+      document.getElementById('loginModal').style.display = 'none';
+      document.getElementById('mainContent').classList.remove('hidden');
+      mostrarProductos();
+    } else {
+      alert("Por favor, ingrese usuario y contraseña.");
+    }
+  }
+
+  function mostrarProductos() {
+    const productList = document.getElementById('productList');
+    productos.forEach((producto, index) => {
+      const div = document.createElement('div');
+      div.classList.add('product');
+      div.innerHTML = `
+        <img src="${producto.imagen}" alt="${producto.nombre}" onerror="this.src='https://via.placeholder.com/200x150?text=Imagen+No+Disponible'" />
+        <h4>${producto.nombre}</h4>
+        <p>Precio: $${producto.precio}</p>
+        <button onclick="agregarAlCarrito(${index})">Agregar</button>
+      `;
+      productList.appendChild(div);
+    });
+  }
+
+  function agregarAlCarrito(index) {
+    const producto = productos[index];
+    cart.push(producto);
+    renderCart();
+  }
+
+  function renderCart() {
+    const cartContainer = document.getElementById('cart');
+    cartContainer.innerHTML = '';
+    let total = 0;
+
+    cart.forEach((item, i) => {
+      total += item.precio;
+      const div = document.createElement('div');
+      div.classList.add('cart-item');
+      div.innerHTML = `
+        <p><strong>${item.nombre}</strong></p>
+        <p>$${item.precio}</p>
+        <button onclick="eliminarDelCarrito(${i})">Eliminar</button>
+      `;
+      cartContainer.appendChild(div);
+    });
+
+    document.getElementById('total').textContent = total;
+  }
+
+  function eliminarDelCarrito(index) {
+    cart.splice(index, 1);
+    renderCart();
+  }
+
+  function finalizarCompra() {
+    if (cart.length === 0) {
+      alert("El carrito está vacío.");
+      return;
+    }
+    alert("Compra Realizada, Gracias por preferirnos.");
+    document.getElementById('mensajeCompra').textContent = "✅ Compra Realizada, ¡Gracias por preferirnos!";
+    cart.length = 0;
+    renderCart();
+  }
+</script>
+
+</body>
+</html>
